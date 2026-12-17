@@ -665,6 +665,8 @@ pub struct ViewportState {
     pub(crate) assemble_snap: crate::assemble_snap::Kinds,
     /// Extrude by pulling a face or profile.
     pub(crate) drag_extrude: crate::drag_extrude::State,
+    /// Handles on a selected face or edges, with no tool running (`selection_handles`).
+    pub(crate) selection_handles: crate::selection_handles::State,
     /// The plane the grid was last drawn on while Preferences ▸ Grid follows the view is on
     /// (#1470), kept so the choice is hysteretic near the thresholds (#1993).
     pub(crate) grid_plane: std::sync::Mutex<GridPlane>,
@@ -13624,6 +13626,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
         crate::parts_library::paint_drop(&painter, at);
     }
     crate::insert_handles::show(app, ui, &proj, (mode.is_some() || primary_nav.is_some()).then_some(resp.id));
+    crate::selection_handles::show(app, ui, &proj, (mode.is_some() || primary_nav.is_some()).then_some(resp.id));
     crate::sketch_transform_ui::refresh(app);
     crate::sketch_modify_ui::refresh_move(app);
     crate::sketch_move_ui::refresh(app);
