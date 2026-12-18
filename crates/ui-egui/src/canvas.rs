@@ -522,6 +522,12 @@ pub(crate) fn blend_grow_dir(m: &Mesh, index: usize, p: Vec3) -> Option<Vec3> {
     Some(if edge_concave(&sides, p).unwrap_or(false) { n } else { -n })
 }
 
+/// The way out of the body from an edge, along the bisector of its faces: the side a direct
+/// edge handle reads as a fillet (out) or a chamfer (in).
+pub(crate) fn edge_out_dir(m: &Mesh, index: usize, p: Vec3) -> Option<Vec3> {
+    edge_bisector(&edge_sides(m, index, p)?)
+}
+
 type FaceMiddle = (std::sync::Weak<solidcraft_engine::doc::ModelState>, String, usize, Option<Vec3>);
 
 thread_local! {

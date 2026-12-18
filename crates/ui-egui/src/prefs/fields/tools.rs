@@ -13,8 +13,9 @@ macro_rules! tools_preferences {
             /// Feature windows choose Join, New Body or Cut from what their material touches (`op_auto`,
             /// #6901). Off: they keep the operation they open with (Extrude its own Join or Cut), as before.
             auto_operation: bool = true, PAGE_TOOLS => check_id("prefs.auto_operation");
-            /// Work on the model directly in the viewport (pull a face to extrude or cut); off by default.
-            direct_interaction: bool = false, PAGE_TOOLS;
+            /// Work on the model directly in the viewport: a picked face or edge shows its size to change,
+            /// and a menu of what fits it; pull a face to extrude or cut. On by default in this fork.
+            direct_interaction: bool = true, PAGE_TOOLS;
             /// Drive Joints shows the moved parts' old place as a ghost (its Show ghost box, #5905).
             drive_joints_ghost: bool = true, PAGE_TOOLS => check_tr("prefs.design_tools.ghost");
             /// Dragging Extrude's distance arrow stops at flat faces parallel to the profile over it and

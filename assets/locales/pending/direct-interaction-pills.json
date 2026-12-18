@@ -1,0 +1,20 @@
+{
+  "en": {
+    "ui.direct_chamfer": "Chamfer",
+    "ui.direct_hint_tools": "Pick a tool from the column on the left.",
+    "ui.direct_hint_value": "Drag the arrow or type a value. Enter applies, Esc cancels, a click away finishes.",
+    "ui.direct_length_mm": "{value} mm",
+    "ui.direct_offset": "Offset",
+    "ui.direct_radius": "Radius",
+    "ui.direct_total": "Total"
+  },
+  "zh": {
+    "ui.direct_chamfer": "倒角",
+    "ui.direct_hint_tools": "从左侧工具栏选择工具。",
+    "ui.direct_hint_value": "拖动箭头或直接输入数值。回车应用，Esc 取消，点击空白处完成。",
+    "ui.direct_length_mm": "{value}毫米",
+    "ui.direct_offset": "偏移",
+    "ui.direct_radius": "半径",
+    "ui.direct_total": "总计"
+  }
+}

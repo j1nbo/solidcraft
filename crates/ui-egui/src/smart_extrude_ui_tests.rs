@@ -314,11 +314,12 @@ fn a_move_that_arrives_with_the_release_still_moves_the_pull() {
     assert_eq!(pull(true), "7.00 mm", "the move with the release");
 }
 
-/// Direct interaction is a setting, off until someone turns it on: a pull then does nothing.
+/// Direct interaction is on by default and a setting turns it off: a pull then does nothing.
 #[test]
-fn direct_interaction_is_off_until_the_setting_is_on() {
+fn direct_interaction_is_on_until_the_setting_turns_it_off() {
     let mut h = Harness::new();
-    assert!(!h.app.preferences.direct_interaction);
+    assert!(h.app.preferences.direct_interaction);
+    h.app.preferences.direct_interaction = false;
     h.app.run("solid.box", json!({"length":20,"width":20,"height":10,"corner":[0,0,0]})).unwrap();
     h.step(&json!({"call":"ui.view","params":{"view":"home"}})).unwrap();
     h.step(&json!({"call":"ui.view","params":{"view":"fit"}})).unwrap();

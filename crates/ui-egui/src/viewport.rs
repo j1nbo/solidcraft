@@ -12633,6 +12633,27 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
             })
         })
         && crate::dialogs::finish_on_empty_tap(app);
+    // A window direct interaction opened (the selection's menu or its right-click entries)
+    // finishes on a mouse click on empty space too, as its value is typed or dragged in the view.
+    let direct_done = !finish_tap
+        && ui.is_enabled()
+        && crate::selection_handles::direct_session(app)
+        && resp.clicked_by(egui::PointerButton::Primary)
+        && app.tool.is_none()
+        && app.applying.is_none()
+        && !held
+        && primary_nav.is_none()
+        && mode.is_none()
+        && resp.interact_pointer_pos().is_some_and(|at| {
+            rect.contains(at)
+                && !crate::shell::covered(app, at)
+                && !crate::canvas::owns_pointer(app, &proj, at)
+                && picks_with_feedback(app, &proj, at, false, Some(ui.ctx())).is_some_and(|hits| hits.is_empty())
+        });
+    if direct_done {
+        crate::dialogs::confirm(app);
+    }
+    let finish_tap = finish_tap || direct_done;
     if finish_tap {
         ui.ctx().request_repaint();
     }

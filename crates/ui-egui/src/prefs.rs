@@ -8545,7 +8545,7 @@ mod tests {
             assert!(restarted.ui.tool_cursor);
             h.call("ui.prefs", json!({"button":"defaults"}));
             assert!(h.app.preferences.drive_joints_ghost && h.app.preferences.measure_axis_distances);
-            assert!(!h.app.preferences.direct_interaction && !h.app.ui.tool_cursor);
+            assert!(h.app.preferences.direct_interaction && !h.app.ui.tool_cursor);
             assert!(h.app.preferences.quick_measure, "Tools defaults leave Graphics quick measurement alone");
             h.call("ui.prefs", json!({"button":"cancel"}));
             assert_eq!(h.app.preferences, applied);
@@ -8661,7 +8661,7 @@ mod tests {
             ("quick_measure", json!(true), PAGE_GRAPHICS),
             ("origin_plane_names", json!("top_front_right"), PAGE_DESIGN),
             ("origin_plane_scale", json!(2.0), PAGE_DESIGN),
-            ("direct_interaction", json!(true), PAGE_TOOLS),
+            ("direct_interaction", json!(false), PAGE_TOOLS),
             ("hole_snaps", json!(true), PAGE_TOOLS),
             ("hole_moves", json!(true), PAGE_TOOLS),
             ("hole_several", json!(true), PAGE_TOOLS),

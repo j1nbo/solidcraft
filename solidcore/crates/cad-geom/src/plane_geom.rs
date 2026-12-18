@@ -272,6 +272,23 @@ pub fn gap_to_plane(
     Some((h.abs(), v - normal * h, v))
 }
 
+/// The thickness of a wall at a flat face: from `at` on the face, whose unit `normal` points out
+/// of its body, back to the nearest flat face of that body that faces the other way (each given
+/// as a point on it and its unit normal). `None` when no such face lies behind `at`.
+#[must_use]
+pub fn wall_thickness(
+    at: Vec3,
+    normal: Vec3,
+    faces: impl IntoIterator<Item = (Vec3, Vec3)>,
+) -> Option<f64> {
+    faces
+        .into_iter()
+        .filter(|(_, n)| normal.dot(*n) <= -1.0 + 1e-9)
+        .map(|(o, _)| (at - o).dot(normal))
+        .filter(|d| d.is_finite() && *d > 1e-9)
+        .min_by(f64::total_cmp)
+}
+
 /// Whether two cutting planes, each a point on it and its unit normal, are one cut as stored: the
 /// points within 1e-9 of each other, relative to how far from the origin they lie, and the
 /// normals within 1e-9. Planes copied from one another, or read back from a saved number, are;
@@ -481,6 +498,21 @@ pub fn face_onto_plane(at: Vec3, normal: Vec3, target: &Plane) -> Option<FaceOnt
 #[cfg(test)]
 mod face_onto_plane_tests {
     use super::*;
+
+    /// A floor 3 thick over its underside, with a far face and a side face that do not count.
+    #[test]
+    fn a_wall_is_as_thick_as_the_nearest_face_behind_it_facing_the_other_way() {
+        let at = Vec3::new(5.0, 5.0, 3.0);
+        let faces = [
+            (Vec3::new(0.0, 0.0, 0.0), -Vec3::Z),
+            (Vec3::new(0.0, 0.0, -20.0), -Vec3::Z),
+            (Vec3::new(0.0, 0.0, 10.0), -Vec3::Z),
+            (Vec3::new(0.0, 0.0, 0.0), Vec3::X),
+        ];
+        let t = wall_thickness(at, Vec3::Z, faces).unwrap_or(f64::NAN);
+        assert!((t - 3.0).abs() < 1e-12, "{t}");
+        assert_eq!(wall_thickness(at, Vec3::Z, [(Vec3::ZERO, Vec3::X)]), None);
+    }
 
     /// `p` turned by `angle` about the unit `axis` through `origin` (Rodrigues).
     fn turned(p: Vec3, origin: Vec3, axis: Vec3, angle: f64) -> Vec3 {
