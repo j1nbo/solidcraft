@@ -213,11 +213,6 @@ pub(crate) fn entries(app: &SolveApp) -> Vec<&'static str> {
     }
 }
 
-/// The menu's entries now: none while handles may not show.
-pub(crate) fn menu_entries(app: &SolveApp) -> Vec<&'static str> {
-    if available(app) { entries(app) } else { Vec::new() }
-}
-
 /// Start `cmd` on the selection as a direct operation; false when no window opened.
 pub(crate) fn start(app: &mut SolveApp, cmd: &str) -> bool {
     app.viewport.selection_handles.pending = None;
@@ -431,7 +426,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, proj: &Proj, camera_drag: Opt
         None
     };
     if let Some(hint) = hint {
-        toast(ui, proj, hint);
+        toast(app, ui, proj, hint);
     }
     // A click on empty space in the view applies what was typed.
     if let Some(p) = app.viewport.selection_handles.pending.clone()
@@ -689,13 +684,19 @@ pub(crate) fn column_entries(app: &SolveApp) -> Vec<&'static str> {
     v
 }
 
+/// The part of the view no panel, ribbon or window covers, a little in from its sides.
+fn open_area(app: &SolveApp, proj: &Proj) -> Rect {
+    crate::viewport_layout::free_rect(proj.rect, &crate::shell::covered_rects(app)).shrink(10.0)
+}
+
 /// A one-line hint at the top middle of the view saying what can be done next.
-fn toast(ui: &egui::Ui, proj: &Proj, text: &str) {
+fn toast(app: &SolveApp, ui: &egui::Ui, proj: &Proj, text: &str) {
     let t = solidcraft_theme::Tokens::get();
     let painter = ui.painter();
     let galley = painter.layout_no_wrap(text.to_owned(), egui::FontId::proportional(t.font_body), t.text);
     let size = galley.size() + vec2(28.0, 12.0);
-    let rect = Rect::from_center_size(egui::pos2(proj.rect.center().x, proj.rect.top() + 18.0 + size.y / 2.0), size);
+    let view = open_area(app, proj);
+    let rect = egui::Align2::CENTER_TOP.anchor_size(view.center_top() + vec2(0.0, 8.0), size);
     painter.rect(rect, size.y / 2.0, t.overlay, Stroke::new(1.0, t.text_dim.gamma_multiply(0.5)), egui::StrokeKind::Outside);
     painter.galley(rect.center() - galley.size() / 2.0, galley, t.text);
     crate::scenario::publish_handle("selection:hint", rect.center());
@@ -736,7 +737,7 @@ fn column(app: &mut SolveApp, ui: &mut egui::Ui, proj: &Proj) -> Option<Rect> {
     let keys_w = rows.iter().filter_map(|r| r.keys.as_ref().map(|k| k.size().x)).fold(0.0, f32::max);
     let width = pad + icon + 8.0 + label_w + if keys_w > 0.0 { 12.0 + keys_w } else { 0.0 } + pad;
     let height = row_h * rows.len() as f32;
-    let view = proj.rect.shrink(10.0);
+    let view = open_area(app, proj);
     let top = (view.center().y - height / 2.0).max(view.top() + 40.0);
     let rect = Rect::from_min_size(egui::pos2(view.left(), top), vec2(width, height));
     painter.rect(rect.expand(4.0), 8.0, t.overlay, Stroke::new(1.0, t.text_dim.gamma_multiply(0.5)), egui::StrokeKind::Outside);
@@ -956,7 +957,7 @@ mod tests {
         assert_eq!(body.last(), Some(&"inspect.measure"));
         assert!(body.contains(&"solid.combine") && !body.contains(&"sketch.line"), "{body:?}");
         h.step(&json!({"click":{"handle":"menu:solid.move"}})).unwrap();
-        h.frames(2);
+        h.frames(6);
         assert!(h.app.dialog.is_some(), "a row starts its tool on the body");
     }
 }

@@ -1101,7 +1101,7 @@ fn profile_sidebar_switches_saves_and_marks_edits_with_existing_commands() {
         "sidebar Apply does not fill the independent name entry"
     );
     h.step(&json!({"widget":"Tools"})).unwrap();
-    h.app.preferences.direct_interaction = true;
+    h.app.preferences.direct_interaction = false;
     h.frames(3);
     assert!(crate::scenario::rect_of("prefs:profile:edited").is_some());
     h.step(&json!({"click":{"handle":"prefs:profile"}})).unwrap();
@@ -1111,7 +1111,7 @@ fn profile_sidebar_switches_saves_and_marks_edits_with_existing_commands() {
     assert!(crate::scenario::rect_of("prefs:profile:edited").is_none());
     assert!(h.app.prefs_window.shell.open, "saving a profile keeps Preferences open");
     let saved = run(&mut h, "settings.profile.export", json!({"name":"Laptop"}));
-    assert_eq!(saved["profile"]["preferences"]["direct_interaction"], true);
+    assert_eq!(saved["profile"]["preferences"]["direct_interaction"], false);
     h.step(&json!({"click":{"handle":"prefs:profile"}})).unwrap();
     h.frames(2);
     let profiles_label = h.app.tr_by_id("prefs.profiles").to_string();

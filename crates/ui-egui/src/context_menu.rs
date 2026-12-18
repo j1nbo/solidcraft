@@ -1438,17 +1438,6 @@ fn viewport_items(app: &SolveApp) -> Vec<Item> {
     };
     let has = |f: fn(&Sel) -> bool| sel.iter().any(f);
     let mut v = Vec::new();
-    // Direct interaction: what fits the selection first, as its menu in the view lists it.
-    let direct = crate::selection_handles::menu_entries(app);
-    for id in &direct {
-        let label = solidcraft_engine::find_command(id).map(|c| c.info(&app.session).label).unwrap_or(id);
-        let mut item = cmd(app, id, label);
-        item.params = Some(serde_json::json!({"direct": true}));
-        v.push(item);
-    }
-    if !direct.is_empty() {
-        v.push(Item::sep());
-    }
     if let Some((_, label)) = &app.last_command {
         let key = crate::keymap::display_for(app, "edit.repeat").unwrap_or_default();
         v.push(act("ui.repeat", &format!("Repeat {label}"), "redo").key(&key).on(app.repeat_refusal().is_none()));
@@ -3173,10 +3162,6 @@ pub fn run_item(app: &mut SolveApp, item: &Item, at: Pos2) {
         return;
     }
     let p = item.params.as_ref().unwrap_or(&Value::Null);
-    if p.get("direct") == Some(&Value::Bool(true)) {
-        crate::selection_handles::start(app, &item.id);
-        return;
-    }
     let bodies = strs(p, "bodies");
     if crate::context_menu_view::run(app, item, p, &bodies, at)
         || crate::context_menu_browser::run(app, item, p, &bodies, at)
